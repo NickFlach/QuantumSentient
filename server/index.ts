@@ -1,5 +1,6 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
+import { apiNotFound } from "./api-not-found";
 import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
@@ -48,6 +49,9 @@ app.use((req, res, next) => {
 
 (async () => {
   const server = await registerRoutes(app);
+
+  // After every route: an unknown /api address is a 404, not the site's page.
+  app.use(apiNotFound);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
